@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>CineCam Pro — Professional Cinema Videography</title>
+  <meta name="theme-color" content="#07080a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineCam" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-base: #07080a;
+      --bg-panel: rgba(15, 17, 21, 0.88);
+      --bg-chip: rgba(24, 27, 33, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent-rec: #ef4444;
+      --accent-amber: #f59e0b;
+      --accent-cyan: #22d3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* iPhone notch / Dynamic Island / home indicator */
+    body {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+    }
+    input, select { user-select: text; }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hud-pill {
+      background: var(--bg-chip);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: all 0.15s ease;
+    }
+    .hud-pill:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(34, 38, 46, 0.96);
+    }
+    .hud-pill.active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+    .hud-pill.active-cyan {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+    }
+
+    /* Custom cinema range sliders */
+    input[type="range"].cine-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.14);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].cine-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #0b0c0e;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+    input[type="range"].cine-slider.cyan::-webkit-slider-thumb {
+      background: #22d3ee;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.35);
+    }
+
+    /* Vertical slider wrapper for FiLMiC dual wheels */
+    input[type="range"].cine-vslider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 150px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      transform: rotate(-90deg);
+      outline: none;
+    }
+    input[type="range"].cine-vslider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #090a0c;
+      cursor: pointer;
+    }
+    input[type="range"].cine-vslider.focus-thumb::-webkit-slider-thumb {
+      background: #22d3ee;
+    }
+
+    /* Record button pulse */
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .rec-active-ring {
+      animation: recPulse 1.3s infinite;
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Clapper flash */
+    @keyframes slateFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .animate-slate-flash {
+      animation: slateFlash 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-[#07080a] text-gray-100 select-none">
+
+  <!-- Hidden Video Element for Live Camera Stream -->
+  <video id="liveVideo" autoplay playsinline muted class="hidden"></video>
+
+  <!-- ==================== TOP CINEMA HUD BAR (Blackmagic Style) ==================== -->
+  <header class="z-30 w-full bg-[#0b0d11]/95 border-b border-white/10 px-2 sm:px-3 py-1.5 flex items-center justify-between gap-2 shrink-0">
+    <!-- Left: Brand + Source Mode Switch -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 pr-1 sm:pr-2 border-r border-white/10">
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]" id="statusLed"></div>
+        <span class="font-bold tracking-wider text-[11px] sm:text-xs text-white uppercase">CineCam</span>
+        <span class="hidden md:inline-block text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">PRO</span>
+      </div>
+
+      <button id="btnSourceToggle" type="button" class="hud-pill px-2 sm:px-2.5 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-semibold tracking-wide" title="Ganti antara Kamera Asli dan Cinema Simulator">
+        <i data-lucide="video" class="w-3.5 h-3.5 text-cyan-400" id="sourceIcon"></i>
+        <span id="sourceLabel">SIMULATOR</span>
+      </button>
+
+      <button id="btnSwitchCam" type="button" class="hud-pill p-1.5 rounded-md hidden items-center justify-center text-gray-300" title="Ganti Lensa / Kamera">
+        <i data-lucide="switch-camera" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- Center: Telemetry Parameters (FPS, SHUTTER, IRIS/ND, ISO, WB, LUT) -->
+    <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+      <button type="button" data-param="fps" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[48px] sm:min-w-[54px]">
+        <span class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">FPS</span>
+        <span id="valFps" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-white">24</span>
+      </button>
+
+      <button type="button" data-param="shutter" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[54px] sm:min-w-[62px]">
+        <span id="lblShutter" class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">SHUTTER</span>
+        <span id="valShutter" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-white">180°</span>
+      </button>
+
+      <button type="button" data-param="iris" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[50px] sm:min-w-[58px]">
+        <span class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">IRIS/ND</span>
+        <span id="valIris" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-white">T2.0</span>
+      </button>
+
+      <button type="button" data-param="iso" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[52px] sm:min-w-[58px]">
+        <span class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">ISO</span>
+        <span id="valIso" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-amber-400">800</span>
+      </button>
+
+      <button type="button" data-param="wb" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[56px] sm:min-w-[64px]">
+        <span class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">WB</span>
+        <span id="valWb" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-white">5600K</span>
+      </button>
+
+      <button type="button" data-param="lut" class="param-btn hud-pill px-2 py-0.5 rounded flex flex-col items-center min-w-[68px] sm:min-w-[80px]">
+        <span class="text-[8px] sm:text-[9px] text-gray-400 tracking-widest uppercase">COLOR/LUT</span>
+        <span id="valLut" class="font-mono-tech text-[11px] sm:text-xs font-semibold text-cyan-300 truncate max-w-[74px]">Rec.709</span>
+      </button>
+    </div>
+
+    <!-- Right: Timecode + Codec Badge + Settings -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="hidden sm:flex flex-col items-end pr-2 border-r border-white/10">
+        <div id="timecodeDisplay" class="font-mono-tech text-xs md:text-sm font-bold tracking-wider text-gray-100">00:00:00:00</div>
+        <div class="flex items-center gap-1.5 text-[9px] font-mono-tech text-gray-400">
+          <span id="codecBadge" class="text-amber-400">LOG 10-BIT</span>
+          <span>•</span>
+          <span id="resBadge">4K DCI</span>
+        </div>
+      </div>
+
+      <button id="btnSlate" type="button" class="hud-pill p-1.5 rounded-md text-gray-300 hover:text-white" title="Digital Slate / Clapperboard">
+        <i data-lucide="clapperboard" class="w-4 h-4"></i>
+      </button>
+
+      <button id="btnSettings" type="button" class="hud-pill p-1.5 rounded-md text-gray-300 hover:text-white" title="Pengaturan Kamera & Monitoring">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE: LEFT TOOLS + VIEWFINDER + RIGHT DECK ==================== -->
+  <main class="relative flex-1 flex overflow-hidden bg-black">
+
+    <!-- LEFT VERTICAL ASSIST TOOLBAR (Monitoring Overlays) -->
+    <aside class="z-20 w-12 sm:w-14 bg-[#0b0d11]/90 border-r border-white/10 flex flex-col items-center justify-between py-2.5 gap-1.5 shrink-0">
+      <div class="flex flex-col items-center gap-1.5 w-full px-1">
+        <button id="btnZebra" type="button" class="hud-pill w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech text-gray-300" title="Zebra Stripes (Overexposure Warning)">
+          <i data-lucide="align-justify" class="w-3.5 h-3.5 -rotate-45"></i>
+          <span>ZEBRA</span>
+        </button>
+
+        <button id="btnFalseColor" type="button" class="hud-pill w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech text-gray-300" title="False Color IRE Exposure Map">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span>FALSE</span>
+        </button>
+
+        <button id="btnPeaking" type="button" class="hud-pill w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech text-gray-300" title="Focus Peaking (Edge Highlight)">
+          <i data-lucide="scan-eye" class="w-3.5 h-3.5"></i>
+          <span>PEAK</span>
+        </button>
+
+        <button id="btnGuides" type="button" class="hud-pill active-cyan w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech" title="Frame Guides & Aspect Ratio">
+          <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i>
+          <span>GUIDE</span>
+        </button>
+
+        <button id="btnScopes" type="button" class="hud-pill active w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech" title="Tampilkan / Sembunyikan Live Scopes">
+          <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+          <span>SCOPE</span>
+        </button>
+
+        <button id="btnArcWheels" type="button" class="hud-pill active-cyan w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech" title="FiLMiC Dual Manual Sliders (Focus & Exposure)">
+          <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+          <span>WHEELS</span>
+        </button>
+      </div>
+
+      <!-- Bottom Quick Toggle: Clean Feed HUD -->
+      <div class="flex flex-col items-center gap-1.5 w-full px-1">
+        <button id="btnLutBypass" type="button" class="hud-pill active-cyan w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech" title="Toggle LUT Monitoring (ON / LOG Bypass)">
+          <i data-lucide="contrast" class="w-3.5 h-3.5"></i>
+          <span>LUT</span>
+        </button>
+        <button id="btnCleanFeed" type="button" class="hud-pill w-full py-1.5 rounded flex flex-col items-center gap-0.5 text-[9px] font-mono-tech text-gray-300" title="Clean Feed (Sembunyikan Overlay Viewfinder)">
+          <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+          <span>CLEAN</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER CINEMA VIEWFINDER -->
+    <section id="viewfinderContainer" class="relative flex-1 flex items-center justify-center bg-black overflow-hidden">
+      <!-- Main Processed Cinema Canvas -->
+      <canvas id="cinemaCanvas" class="max-w-full max-h-full object-contain cursor-crosshair"></canvas>
+
+      <!-- Clapper Flash Layer -->
+      <div id="slateFlashOverlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-40"></div>
+
+      <!-- Viewfinder Interactive HUD Overlay Layer -->
+      <div id="viewfinderHud" class="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-2.5 sm:p-3.5 transition-opacity duration-200">
+
+        <!-- Top-Inside Viewfinder Status Strip -->
+        <div class="flex items-start justify-between gap-2">
+          <!-- Left: Slate Info + Active Assist Badges -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="bg-black/65 backdrop-blur-sm border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono-tech text-gray-200 flex items-center gap-1.5">
+              <span id="hudSlateTag" class="text-amber-400 font-semibold">SC 01 • TK 01</span>
+              <span class="text-white/25">|</span>
+              <span id="hudAspectBadge">2.39:1</span>
+              <span class="text-white/25">|</span>
+              <span id="hudDesqueezeBadge">1.0x</span>
+            </div>
+
+            <div id="recIndicatorPill" class="hidden bg-red-600/90 text-white rounded px-2 py-0.5 text-[10px] font-mono-tech font-bold tracking-wider flex items-center gap-1.5 shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span>REC</span>
+              <span id="recMobileTc" class="sm:hidden">00:00:00</span>
+            </div>
+
+            <div id="falseColorLegend" class="hidden bg-black/75 border border-white/15 rounded px-2 py-0.5 text-[9px] font-mono-tech flex items-center gap-1.5">
+              <span class="text-gray-300">IRE:</span>
+              <span class="px-1 rounded bg-purple-700 text-white">&lt;5</span>
+              <span class="px-1 rounded bg-blue-600 text-white">15</span>
+              <span class="px-1 rounded bg-emerald-600 text-white">45</span>
+              <span class="px-1 rounded bg-pink-400 text-black font-bold">60</span>
+              <span class="px-1 rounded bg-yellow-400 text-black font-bold">90</span>
+              <span class="px-1 rounded bg-red-600 text-white">100</span>
+            </div>
+          </div>
+
+          <!-- Right: Live Horizon Spirit Level + Metering -->
+          <div class="flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-1.5 bg-black/65 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono-tech text-gray-300">
+              <span class="text-gray-400">EV</span>
+              <span id="hudEvMeter" class="text-emerald-400 font-semibold">0.0</span>
+              <span class="text-white/25">|</span>
+              <span class="text-gray-400">F</span>
+              <span id="hudFocusMeter" class="text-cyan-300 font-semibold">2.4m</span>
+            </div>
+            <div class="bg-black/65 border border-white/10 rounded px-2 py-0.5 text-[10px] font-mono-tech text-gray-300 flex items-center gap-1.5">
+              <span id="hudFpsActual" class="text-emerald-400">60fps</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Horizon Level Indicator & Tap Reticle -->
+        <div class="relative flex-1 flex items-center justify-center">
+          <!-- Horizon Spirit Line -->
+          <div id="horizonGuide" class="w-36 sm:w-48 h-[1px] bg-white/20 relative flex items-center justify-center transition-transform duration-150">
+            <div class="w-4 h-4 rounded-full border border-white/30 flex items-center justify-center">
+              <div class="w-1 h-1 rounded-full bg-amber-400"></div>
+            </div>
+            <div class="absolute -left-2 w-2 h-[1px] bg-amber-400/70"></div>
+            <div class="absolute -right-2 w-2 h-[1px] bg-amber-400/70"></div>
+          </div>
+
+          <!-- Interactive Tap-to-Focus/Expose Reticle -->
+          <div id="focusReticle" class="hidden absolute w-14 h-14 -ml-7 -mt-7 border-2 border-cyan-400 rounded-sm shadow-[0_0_12px_rgba(34,211,238,0.5)] transition-all duration-150">
+            <div class="absolute -top-4 left-0 text-[9px] font-mono-tech text-cyan-300 bg-black/70 px-1 rounded">AF/AE</div>
+            <div class="absolute top-1/2 left-1/2 w-1.5 h-1.5 -ml-[3px] -mt-[3px] bg-cyan-400 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- Bottom-Inside Viewfinder: Floating Scopes + Audio VU Meter -->
+        <div class="flex items-end justify-between gap-2">
+          <!-- Live Scopes Panel (Waveform / RGB Histogram / Vectorscope) -->
+          <div id="scopesPanel" class="pointer-events-auto hud-glass rounded-lg p-1.5 w-[184px] sm:w-[228px] shadow-2xl">
+            <div class="flex items-center justify-between mb-1 px-0.5">
+              <div class="flex items-center gap-1">
+                <button type="button" data-scope="waveform" class="scope-tab px-1.5 py-0.5 rounded text-[9px] font-mono-tech font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">WFM</button>
+                <button type="button" data-scope="histogram" class="scope-tab px-1.5 py-0.5 rounded text-[9px] font-mono-tech text-gray-400 hover:text-white">RGB</button>
+                <button type="button" data-scope="vectorscope" class="scope-tab px-1.5 py-0.5 rounded text-[9px] font-mono-tech text-gray-400 hover:text-white">VEC</button>
+              </div>
+              <span id="scopeTitle" class="text-[9px] font-mono-tech text-gray-400">LUMA IRE</span>
+            </div>
+            <div class="relative w-full h-[76px] sm:h-[90px] bg-black/90 rounded border border-white/10 overflow-hidden">
+              <canvas id="scopeCanvas" width="220" height="90" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Right-Bottom: Stereo Audio VU Meter + Zoom Pills -->
+          <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+            <!-- Quick Lens Zoom Selector (iPhone / Blackmagic Style) -->
+            <div class="hud-glass rounded-full px-1.5 py-1 flex items-center gap-1">
+              <button type="button" data-zoom="0.5" class="zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech text-gray-300 hover:text-white">0.5×</button>
+              <button type="button" data-zoom="1" class="zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech font-bold bg-amber-500 text-black">1×</button>
+              <button type="button" data-zoom="2" class="zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech text-gray-300 hover:text-white">2×</button>
+              <button type="button" data-zoom="3" class="zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech text-gray-300 hover:text-white">3×</button>
+              <button type="button" data-zoom="5" class="zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech text-gray-300 hover:text-white">5×</button>
+            </div>
+
+            <!-- Dual Channel Stereo VU Meter -->
+            <div class="hud-glass rounded-lg px-2 py-1.5 w-[160px] sm:w-[190px]">
+              <div class="flex items-center justify-between text-[9px] font-mono-tech text-gray-400 mb-1">
+                <span class="flex items-center gap-1">
+                  <i data-lucide="mic" class="w-3 h-3 text-emerald-400"></i>
+                  <span>48kHz 24-BIT</span>
+                </span>
+                <span id="audioDbVal" class="text-emerald-400">-14 dB</span>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[8px] font-mono-tech text-gray-400 w-2">L</span>
+                  <div class="flex-1 h-2 bg-black/80 rounded-sm overflow-hidden border border-white/10">
+                    <div id="vuBarL" class="h-full w-[45%] transition-all duration-75" style="background: linear-gradient(90deg, #10b981 0%, #10b981 68%, #f59e0b 85%, #ef4444 100%);"></div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[8px] font-mono-tech text-gray-400 w-2">R</span>
+                  <div class="flex-1 h-2 bg-black/80 rounded-sm overflow-hidden border border-white/10">
+                    <div id="vuBarR" class="h-full w-[42%] transition-all duration-75" style="background: linear-gradient(90deg, #10b981 0%, #10b981 68%, #f59e0b 85%, #ef4444 100%);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FiLMiC Pro Dual Manual Sliders (Left = Exposure/EV, Right = Focus + A/B Pull) -->
+      <div id="arcWheelsLayer" class="pointer-events-none absolute inset-y-12 inset-x-3 z-20 flex items-center justify-between">
+        <!-- Left Wheel: Exposure Compensation / Gain -->
+        <div class="pointer-events-auto hud-glass rounded-xl py-2.5 px-1.5 flex flex-col items-center gap-2">
+          <span class="text-[9px] font-mono-tech text-amber-400 font-semibold">EXP</span>
+          <div class="h-[155px] w-7 flex items-center justify-center">
+            <input id="sliderExp" type="range" min="-2.5" max="2.5" step="0.1" value="0" class="cine-vslider" title="Exposure Compensation (EV)" />
+          </div>
+          <span id="sliderExpVal" class="text-[9px] font-mono-tech text-gray-200">0.0</span>
+        </div>
+
+        <!-- Right Wheel: Manual Focus + Programmable A-B Focus Rack -->
+        <div class="pointer-events-auto hud-glass rounded-xl py-2.5 px-1.5 flex flex-col items-center gap-2">
+          <span class="text-[9px] font-mono-tech text-cyan-400 font-semibold">FOCUS</span>
+          <div class="h-[155px] w-7 flex items-center justify-center">
+            <input id="sliderFocus" type="range" min="0" max="100" step="1" value="50" class="cine-vslider focus-thumb" title="Manual Focus Rack" />
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <span id="sliderFocusVal" class="text-[9px] font-mono-tech text-gray-200">50%</span>
+            <div class="flex items-center gap-1">
+              <button id="btnFocusA" type="button" class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-[9px] font-mono-tech text-cyan-300 hover:bg-cyan-500/35" title="Set / Pull ke Focus Point A">A</button>
+              <button id="btnFocusB" type="button" class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-500/40 text-[9px] font-mono-tech text-cyan-300 hover:bg-cyan-500/35" title="Set / Pull ke Focus Point B">B</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC PARAMETER CONTROL DRAWER (Opens when clicking Top HUD Pills) -->
+      <div id="paramDrawer" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 hud-glass rounded-xl p-3 w-[92%] max-w-[440px] shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span id="drawerTitle" class="text-xs font-bold tracking-wider uppercase text-amber-400">ISO SENSITIVITY</span>
+            <span id="drawerSubtitle" class="text-[10px] font-mono-tech text-gray-400">Dual Native: 400 / 3200</span>
+          </div>
+          <button id="btnCloseDrawer" type="button" class="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="drawerBody" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT TRANSPORT & RECORDING DECK (Blackmagic Style) -->
+    <aside class="z-20 w-16 sm:w-20 bg-[#0b0d11]/95 border-l border-white/10 flex flex-col items-center justify-between py-3 px-1.5 shrink-0">
+      <!-- Top: Still Photo Grab + AE/AF Lock -->
+      <div class="flex flex-col items-center gap-2 w-full">
+        <button id="btnStillSnap" type="button" class="hud-pill w-11 h-11 rounded-full flex items-center justify-center text-gray-200 hover:text-white" title="Ambil Foto RAW/PNG Frame Grab">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+        </button>
+        <button id="btnLockAeAf" type="button" class="hud-pill w-full py-1 rounded text-[9px] font-mono-tech text-gray-300 flex flex-col items-center gap-0.5" title="Kunci Exposure & Focus">
+          <i data-lucide="lock" class="w-3 h-3"></i>
+          <span>LOCK</span>
+        </button>
+      </div>
+
+      <!-- Center: Main Cinema Record Button -->
+      <div class="flex flex-col items-center gap-2">
+        <button id="btnRecord" type="button" class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-[3px] border-white/80 flex items-center justify-center bg-black/60 hover:border-white transition-all active:scale-95" title="Mulai / Hentikan Rekaman Video">
+          <div id="recInnerShape" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-red-600 transition-all duration-200"></div>
+        </button>
+        <span id="recBtnLabel" class="text-[9px] font-mono-tech font-bold tracking-widest text-gray-400">STANDBY</span>
+      </div>
+
+      <!-- Bottom: Media Pool + Clip Count -->
+      <div class="flex flex-col items-center gap-1.5 w-full">
+        <button id="btnMediaPool" type="button" class="relative hud-pill w-11 h-11 rounded-lg flex items-center justify-center text-gray-200 hover:text-white" title="Buka Media Pool / Rekaman">
+          <i data-lucide="film" class="w-4 h-4"></i>
+          <span id="clipCountBadge" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-black text-[10px] font-mono-tech font-bold flex items-center justify-center">0</span>
+        </button>
+        <span class="text-[9px] font-mono-tech text-gray-400">CLIPS</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== MODALS: SETTINGS, SLATE, MEDIA POOL ==================== -->
+
+  <!-- 1. SETTINGS MODAL -->
+  <div id="modalSettings" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="hud-glass rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
+          <h2 class="text-sm font-bold tracking-wide uppercase">Cinema Camera Settings</h2>
+        </div>
+        <button type="button" data-close-modal="modalSettings" class="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <!-- Codec & Resolution -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Resolution</label>
+            <select id="setResolution" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="2160">4K DCI (3840×2160)</option>
+              <option value="1080" selected>Full HD (1920×1080)</option>
+              <option value="720">HD Proxy (1280×720)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Codec & Bitrate</label>
+            <select id="setBitrate" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="25000000">Cinema HQ (25 Mbps)</option>
+              <option value="12000000" selected>ProRes Sim (12 Mbps)</option>
+              <option value="6000000">Proxy Light (6 Mbps)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Framing & Anamorphic -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Aspect Ratio Mask</label>
+            <select id="setAspect" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="2.39" selected>2.39:1 Anamorphic Scope</option>
+              <option value="2.00">2.00:1 Univisium</option>
+              <option value="1.85">1.85:1 Cinema Flat</option>
+              <option value="1.777">16:9 Standard</option>
+              <option value="1.333">4:3 Classic</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Anamorphic Desqueeze</label>
+            <select id="setDesqueeze" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="1.0" selected>1.0x Spherical (Off)</option>
+              <option value="1.33">1.33x Anamorphic</option>
+              <option value="1.55">1.55x Anamorphic</option>
+              <option value="1.8">1.80x Cinema</option>
+              <option value="2.0">2.00x Scope</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Grid & Monitoring Assists -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Grid Overlay</label>
+            <select id="setGrid" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="thirds" selected>Rule of Thirds</option>
+              <option value="crosshair">Center Crosshair + Safe</option>
+              <option value="golden">Golden Ratio</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">Focus Peaking Color</label>
+            <select id="setPeakColor" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+              <option value="cyan" selected>Cyan (High Contrast)</option>
+              <option value="red">Red (Classic Cinema)</option>
+              <option value="green">Green (Broadcast)</option>
+              <option value="yellow">Yellow</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sliders: Zebra Threshold + Audio Gain + Film Grain -->
+        <div class="space-y-3 pt-1 border-t border-white/10">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">Zebra Overexposure Threshold</span>
+              <span id="lblZebraThresh" class="font-mono-tech text-amber-400">85% IRE</span>
+            </div>
+            <input id="setZebraThresh" type="range" min="65" max="100" step="5" value="85" class="cine-slider w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">Audio Input Gain</span>
+              <span id="lblAudioGain" class="font-mono-tech text-emerald-400">100%</span>
+            </div>
+            <input id="setAudioGain" type="range" min="0" max="200" step="5" value="100" class="cine-slider cyan w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-gray-300">Focus Rack Pull Speed (A ↔ B)</span>
+              <span id="lblRackSpeed" class="font-mono-tech text-cyan-300">1.2s</span>
+            </div>
+            <input id="setRackSpeed" type="range" min="0.4" max="3.5" step="0.2" value="1.2" class="cine-slider cyan w-full" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10 flex items-center justify-between">
+          <button id="btnResetCamera" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-500/35 text-red-300 hover:bg-red-500/25 text-xs font-medium">Reset Default</button>
+          <button type="button" data-close-modal="modalSettings" class="px-4 py-1.5 rounded-lg bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400">Simpan & Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DIGITAL SLATE / CLAPPERBOARD MODAL -->
+  <div id="modalSlate" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="hud-glass rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <!-- Clapper Stripes Header -->
+      <div class="h-4 w-full" style="background: repeating-linear-gradient(-45deg, #f3f4f6 0, #f3f4f6 14px, #111318 14px, #111318 28px);"></div>
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <h2 class="text-sm font-bold tracking-wider uppercase font-mono-tech">DIGITAL SLATE • METADATA</h2>
+        <button type="button" data-close-modal="modalSlate" class="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">ROLL</label>
+            <input id="slateRoll" type="text" value="A001" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 font-mono-tech text-white outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">SCENE</label>
+            <input id="slateScene" type="text" value="01" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 font-mono-tech text-white outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">TAKE</label>
+            <input id="slateTake" type="number" min="1" value="1" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 font-mono-tech text-amber-400 font-bold outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">PRODUCTION</label>
+            <input id="slateProd" type="text" value="CINECAM PROJECT" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-white outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono-tech text-gray-400 uppercase mb-1">LENS / CAM</label>
+            <input id="slateLens" type="text" value="35mm T1.5 • CAM A" class="w-full bg-[#14171d] border border-white/15 rounded-lg px-2.5 py-2 text-white outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="btnClapSync" type="button" class="flex-1 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-semibold hover:bg-cyan-500/30 flex items-center justify-center gap-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>Clap & Sync Tone</span>
+          </button>
+          <button id="btnSaveSlate" type="button" class="px-4 py-2 rounded-lg bg-amber-500 text-black font-semibold hover:bg-amber-400">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MEDIA POOL / RECORDED CLIPS MODAL -->
+  <div id="modalMedia" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="hud-glass rounded-2xl w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="film" class="w-4 h-4 text-amber-400"></i>
+          <h2 class="text-sm font-bold tracking-wide uppercase">Media Pool — Recorded Clips & Stills</h2>
+        </div>
+        <button type="button" data-close-modal="modalMedia" class="p-1 rounded hover:bg-white/10 text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="mediaPoolContent" class="p-4 overflow-y-auto flex-1 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastMsg" class="hud-glass px-3.5 py-2 rounded-full text-xs font-medium text-white shadow-xl flex items-center gap-2 border border-amber-500/40"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================== APP STATE =====================
+      const state = {
+        source: 'simulator', // 'simulator' | 'camera'
+        facingMode: 'environment',
+        fps: 24,
+        shutterMode: 'angle', // 'angle' | 'speed'
+        shutterAngle: 180, // 45..360
+        shutterSpeed: 48,  // denominator 1/48
+        iris: 'T2.0',
+        ndStop: 0,
+        iso: 800,
+        wbKelvin: 5600,
+        wbTint: 0,
+        lut: 'Rec.709',
+        lutEnabled: true,
+        exposureComp: 0.0, // -2.5 to +2.5 EV
+        focus: 50,         // 0..100
+        focusA: 25,
+        focusB: 80,
+        focusLocked: false,
+        zoom: 1.0,
+        aspect: 2.39,
+        desqueeze: 1.0,
+        grid: 'thirds',
+        resolution: 1080,
+        bitrate: 12000000,
+        zebra: false,
+        zebraThreshold: 85,
+        falseColor: false,
+        peaking: false,
+        peakColor: 'cyan',
+        guides: true,
+        scopes: true,
+        scopeMode: 'waveform', // 'waveform' | 'histogram' | 'vectorscope'
+        arcWheels: true,
+        cleanFeed: false,
+        audioGain: 100,
+        rackSpeed: 1.2,
+        isRecording: false,
+        recStartTime: 0,
+        activeDrawer: null,
+        slate: {
+          roll: 'A001',
+          scene: '01',
+          take: 1,
+          prod: 'CINECAM PROJECT',
+          lens: '35mm T1.5 • CAM A'
+        },
+        clips: [],
+        tiltDeg: 0,
+        simTime: 0,
+        lastFrameTime: performance.now(),
+        measuredFps: 60
+      };
+
+      const LUT_PROFILES = {
+        'Rec.709':     { desc: 'Standard Broadcast 709', contrast: 1.08, sat: 1.05, lift: [0, 0, 0], gain: [1.0, 1.0, 1.0], gamma: 1.0 },
+        'Apple Log':   { desc: 'Wide Dynamic Range Flat Log', contrast: 0.68, sat: 0.62, lift: [14, 14, 15], gain: [0.92, 0.92, 0.92], gamma: 1.15 },
+        'BMD Film':    { desc: 'Blackmagic Gen 5 Film Curve', contrast: 0.76, sat: 0.74, lift: [10, 11, 13], gain: [0.95, 0.94, 0.93], gamma: 1.10 },
+        'Teal/Orange': { desc: 'Cinema Blockbuster Grade', contrast: 1.22, sat: 1.18, lift: [-8, 4, 14], gain: [1.14, 1.01, 0.88], gamma: 0.96 },
+        'Kodak 2383':  { desc: '35mm Print Film Emulation', contrast: 1.18, sat: 1.08, lift: [4, 2, -2], gain: [1.08, 1.02, 0.92], gamma: 0.95 },
+        'Noir B&W':    { desc: 'High Contrast Silver Monochrome', contrast: 1.32, sat: 0.0, lift: [-6, -6, -6], gain: [1.05, 1.05, 1.05], gamma: 0.94 }
+      };
+
+      // ===================== DOM REFS =====================
+      const liveVideo = document.getElementById('liveVideo');
+      const cinemaCanvas = document.getElementById('cinemaCanvas');
+      const ctx = cinemaCanvas.getContext('2d', { willReadFrequently: true });
+      const scopeCanvas = document.getElementById('scopeCanvas');
+      const scopeCtx = scopeCanvas.getContext('2d');
+
+      // Offscreen buffers for fast pixel analysis (Scopes, False Color, Zebra, Peaking)
+      const simCanvas = document.createElement('canvas');
+      simCanvas.width = 640;
+      simCanvas.height = 360;
+      const simCtx = simCanvas.getContext('2d', { willReadFrequently: true });
+
+      const procCanvas = document.createElement('canvas');
+      procCanvas.width = 320;
+      procCanvas.height = 180;
+      const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+
+      // Media / Audio runtime handles
+      let mediaStream = null;
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let audioCtx = null;
+      let analyser = null;
+      let audioData = null;
+      let focusAnimId = null;
+      let toastTimer = null;
+      let rafId = null;
+      let recDurationMs = 0;
+
+      // ===================== PERSISTENCE =====================
+      function loadSavedSettings() {
+        try {
+          const raw = localStorage.getItem('cinecam_pro_prefs_v1');
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          const keys = ['fps', 'shutterAngle', 'iso', 'wbKelvin', 'lut', 'aspect', 'desqueeze', 'grid', 'zebraThreshold', 'peakColor', 'audioGain', 'rackSpeed'];
+          keys.forEach(k => {
+            if (saved[k] !== undefined) state[k] = saved[k];
+          });
+          if (!LUT_PROFILES[state.lut]) state.lut = 'Rec.709';
+          state.shutterSpeed = Math.round((state.fps * 360) / state.shutterAngle);
+        } catch (e) { /* sandbox storage fallback */ }
+      }
+
+      function syncSettingsUI() {
+        const setSel = (id, val) => {
+          const el = document.getElementById(id);
+          const match = Array.from(el.options).find(o => parseFloat(o.value) === parseFloat(val) || o.value === String(val));
+          if (match) el.value = match.value;
+        };
+        setSel('setResolution', state.resolution);
+        setSel('setBitrate', state.bitrate);
+        setSel('setAspect', state.aspect);
+        setSel('setDesqueeze', state.desqueeze);
+        setSel('setGrid', state.grid);
+        setSel('setPeakColor', state.peakColor);
+        document.getElementById('setZebraThresh').value = state.zebraThreshold;
+        document.getElementById('lblZebraThresh').textContent = `${state.zebraThreshold}% IRE`;
+        document.getElementById('setAudioGain').value = state.audioGain;
+        document.getElementById('lblAudioGain').textContent = `${state.audioGain}%`;
+        document.getElementById('setRackSpeed').value = state.rackSpeed;
+        document.getElementById('lblRackSpeed').textContent = `${Number(state.rackSpeed).toFixed(1)}s`;
+        document.getElementById('sliderExp').value = state.exposureComp;
+        document.getElementById('sliderFocus').value = state.focus;
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem('cinecam_pro_prefs_v1', JSON.stringify({
+            fps: state.fps,
+            shutterAngle: state.shutterAngle,
+            iso: state.iso,
+            wbKelvin: state.wbKelvin,
+            lut: state.lut,
+            aspect: state.aspect,
+            desqueeze: state.desqueeze,
+            grid: state.grid,
+            zebraThreshold: state.zebraThreshold,
+            peakColor: state.peakColor,
+            audioGain: state.audioGain,
+            rackSpeed: state.rackSpeed
+          }));
+        } catch (e) { /* ignore */ }
+      }
+
+      // ===================== HELPERS =====================
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function fileSafe(str) {
+        return String(str).replace(/[^A-Za-z0-9_-]/g, '');
+      }
+
+      // ===================== TOAST HELPER =====================
+      function showToast(text, iconName = 'info') {
+        const box = document.getElementById('toastBox');
+        const msg = document.getElementById('toastMsg');
+        msg.innerHTML = `<i data-lucide="${iconName}" class="w-3.5 h-3.5 text-amber-400"></i><span>${escapeHtml(text)}</span>`;
+        if (window.lucide) lucide.createIcons();
+        box.classList.remove('opacity-0', 'translate-y-2');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('opacity-0', 'translate-y-2');
+          box.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // ===================== AUDIO SYNTH (BEEP / CLAP) =====================
+      function playTone(freq = 1000, duration = 0.08, gainLevel = 0.15) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(gainLevel, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) { /* audio blocked */ }
+      }
+
+      // ===================== LIVE CAMERA ENGINE =====================
+      async function startLiveCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Browser tidak mendukung akses kamera — tetap di mode Simulator', 'alert-triangle');
+          return;
+        }
+        stopLiveCamera();
+        try {
+          const heightTarget = state.resolution;
+          const widthTarget = Math.round(heightTarget * 16 / 9);
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: state.facingMode },
+              width: { ideal: widthTarget },
+              height: { ideal: heightTarget },
+              frameRate: { ideal: state.fps }
+            },
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          mediaStream = stream;
+          liveVideo.srcObject = stream;
+          await liveVideo.play();
+          state.source = 'camera';
+
+          // Setup Live Audio VU Analyser
+          try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              if (!audioCtx) audioCtx = new AudioContextClass();
+              const srcNode = audioCtx.createMediaStreamSource(stream);
+              analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 256;
+              srcNode.connect(analyser);
+              audioData = new Uint8Array(analyser.frequencyBinCount);
+            }
+          } catch (e) { /* audio optional */ }
+
+          applyHardwareTrackConstraints();
+          updateHudDisplay();
+          showToast('Live Camera aktif — kontrol manual & monitoring aktif', 'video');
+        } catch (err) {
+          state.source = 'simulator';
+          updateHudDisplay();
+          showToast('Izin kamera ditolak/tidak tersedia — menggunakan Cinema Simulator', 'shield-alert');
+        }
+      }
+
+      function stopLiveCamera() {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        liveVideo.srcObject = null;
+        analyser = null;
+      }
+
+      async function applyHardwareTrackConstraints() {
+        if (!mediaStream) return;
+        const track = mediaStream.getVideoTracks()[0];
+        if (!track || !track.getCapabilities) return;
+        try {
+          const caps = track.getCapabilities();
+          const adv = {};
+          if (caps.zoom) {
+            adv.zoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, state.zoom));
+          }
+          if (caps.exposureCompensation) {
+            adv.exposureCompensation = Math.min(caps.exposureCompensation.max, Math.max(caps.exposureCompensation.min, state.exposureComp));
+          }
+          if (caps.colorTemperature) {
+            adv.whiteBalanceMode = 'manual';
+            adv.colorTemperature = Math.min(caps.colorTemperature.max, Math.max(caps.colorTemperature.min, state.wbKelvin));
+          }
+          if (caps.iso) {
+            adv.iso = Math.min(caps.iso.max, Math.max(caps.iso.min, state.iso));
+          }
+          if (Object.keys(adv).length > 0) {
+            await track.applyConstraints({ advanced: [adv] });
+          }
+        } catch (e) { /* hardware constraint not supported on this device */ }
+      }
+
+      // ===================== CINEMA SIMULATOR SCENE =====================
+      function renderSimulatorScene(t) {
+        const w = simCanvas.width;
+        const h = simCanvas.height;
+
+        // 1. Deep cinematic twilight gradient backdrop
+        const bgGrad = simCtx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#0c1829');
+        bgGrad.addColorStop(0.5, '#191e2e');
+        bgGrad.addColorStop(1, '#26171d');
+        simCtx.fillStyle = bgGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        // 2. Soft Volumetric Key & Rim Lights
+        const keyX = w * 0.28 + Math.sin(t * 0.45) * 35;
+        const keyY = h * 0.32 + Math.cos(t * 0.35) * 18;
+        const keyGrad = simCtx.createRadialGradient(keyX, keyY, 8, keyX, keyY, 190);
+        keyGrad.addColorStop(0, 'rgba(255, 210, 145, 0.95)');
+        keyGrad.addColorStop(0.35, 'rgba(245, 130, 55, 0.42)');
+        keyGrad.addColorStop(1, 'rgba(245, 130, 55, 0)');
+        simCtx.fillStyle = keyGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        const rimX = w * 0.76 + Math.cos(t * 0.5) * 40;
+        const rimY = h * 0.28 + Math.sin(t * 0.4) * 20;
+        const rimGrad = simCtx.createRadialGradient(rimX, rimY, 6, rimX, rimY, 180);
+        rimGrad.addColorStop(0, 'rgba(130, 235, 255, 0.92)');
+        rimGrad.addColorStop(0.35, 'rgba(20, 175, 215, 0.38)');
+        rimGrad.addColorStop(1, 'rgba(20, 175, 215, 0)');
+        simCtx.fillStyle = rimGrad;
+        simCtx.fillRect(0, 0, w, h);
+
+        // 3. Background City Bokeh Orbs
+        const irisNum = parseFloat(state.iris.replace('T', '')) || 2.0;
+        const bokehScale = Math.max(0.45, 2.6 / irisNum);
+        for (let i = 0; i < 14; i++) {
+          const bx = ((i * 89 + t * (12 + (i % 4) * 5)) % (w + 80)) - 40;
+          const by = 45 + ((i * 53) % (h * 0.55));
+          const r = (9 + (i % 5) * 4) * bokehScale;
+          simCtx.beginPath();
+          simCtx.arc(bx, by, r, 0, Math.PI * 2);
+          simCtx.fillStyle = i % 3 === 0
+            ? 'rgba(255, 190, 95, 0.26)'
+            : i % 3 === 1
+              ? 'rgba(70, 215, 245, 0.22)'
+              : 'rgba(255, 105, 135, 0.22)';
+          simCtx.fill();
+        }
+
+        // 4. Studio Floor Perspective Grid
+        simCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        simCtx.lineWidth = 1;
+        const horizonY = h * 0.68;
+        for (let i = -8; i <= 8; i++) {
+          simCtx.beginPath();
+          simCtx.moveTo(w / 2 + i * 24, horizonY);
+          simCtx.lineTo(w / 2 + i * 110, h);
+          simCtx.stroke();
+        }
+        for (let y = horizonY; y < h; y += 18) {
+          simCtx.beginPath();
+          simCtx.moveTo(0, y);
+          simCtx.lineTo(w, y);
+          simCtx.stroke();
+        }
+
+        // 5. Foreground Subject: Cinema Calibration Rig & Rotating Shutter Fan
+        const focusErr = Math.abs(state.focus - 50) / 50;
+        const blurPx = Math.max(0, focusErr * (6.5 / Math.max(1, irisNum * 0.45)));
+
+        simCtx.save();
+        if (blurPx > 0.25) simCtx.filter = `blur(${blurPx.toFixed(1)}px)`;
+
+        const cx = w * 0.5;
+        const cy = h * 0.52;
+
+        // Rotating Motion-Blur Shutter Test Wheel
+        const fanX = w * 0.26;
+        const fanY = h * 0.56;
+        simCtx.save();
+        simCtx.translate(fanX, fanY);
+        const motionSmear = Math.min(5, Math.max(1, Math.round(state.shutterAngle / 72)));
+        for (let m = 0; m < motionSmear; m++) {
+          simCtx.save();
+          simCtx.rotate(t * 2.4 - m * 0.07);
+          simCtx.globalAlpha = m === 0 ? 0.92 : 0.22 / m;
+          for (let b = 0; b < 4; b++) {
+            simCtx.rotate(Math.PI / 2);
+            simCtx.fillStyle = b % 2 === 0 ? '#f8fafc' : '#f59e0b';
+            simCtx.fillRect(-5, -46, 10, 42);
+          }
+          simCtx.restore();
+        }
+        simCtx.beginPath();
+        simCtx.arc(0, 0, 48, 0, Math.PI * 2);
+        simCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+        simCtx.lineWidth = 2;
+        simCtx.stroke();
+        simCtx.restore();
+
+        // Center Subject Card: Portrait Skin-Tone + Sharp Resolution Chart
+        simCtx.fillStyle = '#181c24';
+        simCtx.strokeStyle = '#64748b';
+        simCtx.lineWidth = 2;
+        simCtx.fillRect(cx - 72, cy - 68, 144, 132);
+        simCtx.strokeRect(cx - 72, cy - 68, 144, 132);
+
+        const skinGrad = simCtx.createRadialGradient(cx - 14, cy - 28, 4, cx, cy - 16, 40);
+        skinGrad.addColorStop(0, '#f3c6a5');
+        skinGrad.addColorStop(0.6, '#c98a63');
+        skinGrad.addColorStop(1, '#5e3927');
+        simCtx.beginPath();
+        simCtx.arc(cx, cy - 16, 34, 0, Math.PI * 2);
+        simCtx.fillStyle = skinGrad;
+        simCtx.fill();
+
+        simCtx.strokeStyle = '#ffffff';
+        simCtx.lineWidth = 1.5;
+        for (let l = -4; l <= 4; l++) {
+          simCtx.beginPath();
+          simCtx.moveTo(cx + l * 6, cy + 28);
+          simCtx.lineTo(cx + l * 6, cy + 52);
+          simCtx.stroke();
+        }
+
+        // Right Subject: Macbeth 12-Patch Color Checker + Grayscale Ramp
+        const mcX = w * 0.70;
+        const mcY = h * 0.42;
+        const patches = [
+          '#735244', '#c29682', '#627a9d', '#576c43',
+          '#8580b1', '#67bdaa', '#d67e2c', '#505ba6',
+          '#c15a63', '#5e3c6c', '#9dbc40', '#e0a32e'
+        ];
+        simCtx.fillStyle = '#0d0f13';
+        simCtx.fillRect(mcX - 6, mcY - 6, 124, 108);
+        patches.forEach((col, idx) => {
+          const px = mcX + (idx % 4) * 29;
+          const py = mcY + Math.floor(idx / 4) * 25;
+          simCtx.fillStyle = col;
+          simCtx.fillRect(px, py, 25, 21);
+        });
+        const grays = ['#080808', '#333333', '#666666', '#999999', '#cccccc', '#ffffff'];
+        grays.forEach((g, idx) => {
+          simCtx.fillStyle = g;
+          simCtx.fillRect(mcX + idx * 19, mcY + 78, 17, 18);
+        });
+
+        simCtx.restore();
+      }
+
+      // ===================== IMAGE PROCESSING & MONITORING =====================
+      function computeExposureMultiplier() {
+        const isoFactor = Math.pow(state.iso / 800, 0.35);
+        const shutterFactor = Math.pow(state.shutterAngle / 180, 0.35);
+        const ndFactor = Math.pow(0.5, state.ndStop * 0.45);
+        const evFactor = Math.pow(2, state.exposureComp * 0.65);
+        return isoFactor * shutterFactor * ndFactor * evFactor;
+      }
+
+      function computeWbRgbMultipliers() {
+        const normK = (state.wbKelvin - 5600) / 2800;
+        const r = Math.max(0.65, Math.min(1.45, 1 + normK * 0.24));
+        const b = Math.max(0.65, Math.min(1.45, 1 - normK * 0.24));
+        const g = Math.max(0.75, Math.min(1.3, 1 - (state.wbTint / 100) * 0.25));
+        return [r, g, b];
+      }
+
+      function drawScopes(imgData) {
+        if (!state.scopes || state.cleanFeed) return;
+        const sw = scopeCanvas.width;
+        const sh = scopeCanvas.height;
+        const data = imgData.data;
+        const pw = imgData.width;
+        const ph = imgData.height;
+
+        scopeCtx.fillStyle = '#050608';
+        scopeCtx.fillRect(0, 0, sw, sh);
+
+        scopeCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+        scopeCtx.lineWidth = 1;
+        [0.2, 0.5, 0.8].forEach(frac => {
+          const gy = Math.round(sh * frac) + 0.5;
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(0, gy);
+          scopeCtx.lineTo(sw, gy);
+          scopeCtx.stroke();
+        });
+
+        if (state.scopeMode === 'waveform') {
+          scopeCtx.fillStyle = 'rgba(34, 211, 238, 0.38)';
+          const stepX = Math.max(1, Math.floor(pw / sw));
+          const stepY = 2;
+          for (let x = 0; x < pw; x += stepX) {
+            const sx = Math.floor((x / pw) * sw);
+            for (let y = 0; y < ph; y += stepY) {
+              const idx = (y * pw + x) * 4;
+              const luma = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+              const sy = sh - Math.floor((luma / 255) * (sh - 4)) - 2;
+              scopeCtx.fillRect(sx, sy, 1.5, 1.5);
+            }
+          }
+        } else if (state.scopeMode === 'histogram') {
+          const bins = 64;
+          const rBin = new Uint32Array(bins);
+          const gBin = new Uint32Array(bins);
+          const bBin = new Uint32Array(bins);
+          let maxCount = 1;
+          for (let i = 0; i < data.length; i += 8) {
+            const ri = data[i] >> 2;
+            const gi = data[i + 1] >> 2;
+            const bi = data[i + 2] >> 2;
+            rBin[ri]++; gBin[gi]++; bBin[bi]++;
+            if (rBin[ri] > maxCount) maxCount = rBin[ri];
+            if (gBin[gi] > maxCount) maxCount = gBin[gi];
+            if (bBin[bi] > maxCount) maxCount = bBin[bi];
+          }
+          const drawChannel = (arr, color) => {
+            scopeCtx.beginPath();
+            scopeCtx.moveTo(0, sh);
+            for (let b = 0; b < bins; b++) {
+              const x = (b / (bins - 1)) * sw;
+              const y = sh - (arr[b] / maxCount) * (sh - 6);
+              scopeCtx.lineTo(x, y);
+            }
+            scopeCtx.lineTo(sw, sh);
+            scopeCtx.closePath();
+            scopeCtx.fillStyle = color;
+            scopeCtx.fill();
+          };
+          scopeCtx.globalCompositeOperation = 'lighter';
+          drawChannel(rBin, 'rgba(239, 68, 68, 0.55)');
+          drawChannel(gBin, 'rgba(34, 197, 94, 0.55)');
+          drawChannel(bBin, 'rgba(59, 130, 246, 0.55)');
+          scopeCtx.globalCompositeOperation = 'source-over';
+        } else if (state.scopeMode === 'vectorscope') {
+          const cx = sw / 2;
+          const cy = sh / 2;
+          const rad = Math.min(cx, cy) - 5;
+          scopeCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+          scopeCtx.beginPath();
+          scopeCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+          scopeCtx.stroke();
+          scopeCtx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          scopeCtx.beginPath();
+          scopeCtx.moveTo(cx, cy);
+          scopeCtx.lineTo(cx - rad * 0.52, cy - rad * 0.85);
+          scopeCtx.stroke();
+
+          for (let i = 0; i < data.length; i += 16) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const cb = (-0.1687 * r - 0.3313 * g + 0.5 * b) / 128;
+            const cr = (0.5 * r - 0.4187 * g - 0.0813 * b) / 128;
+            const vx = cx + cb * rad * 1.35;
+            const vy = cy - cr * rad * 1.35;
+            scopeCtx.fillStyle = `rgba(${r},${g},${b},0.65)`;
+            scopeCtx.fillRect(vx, vy, 1.5, 1.5);
+          }
+        }
+      }
+
+      function applyPixelPipelineAndAssists(imgData, t) {
+        const d = imgData.data;
+        const w = imgData.width;
+        const h = imgData.height;
+        const expMul = computeExposureMultiplier();
+        const [wbR, wbG, wbB] = computeWbRgbMultipliers();
+        const lutCfg = state.lutEnabled ? (LUT_PROFILES[state.lut] || LUT_PROFILES['Rec.709']) : LUT_PROFILES['Apple Log'];
+        const zebraLum = (state.zebraThreshold / 100) * 255;
+        const zebraPhase = Math.floor(t * 24);
+        const isoNoise = state.iso >= 3200 ? (state.iso >= 6400 ? 14 : 7) : 0;
+
+        let lumaBuf = null;
+        if (state.peaking) {
+          lumaBuf = new Uint8Array(w * h);
+        }
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            let r = d[i] * expMul * wbR;
+            let g = d[i + 1] * expMul * wbG;
+            let b = d[i + 2] * expMul * wbB;
+
+            r = ((r / 255 - 0.5) * lutCfg.contrast + 0.5) * 255 * lutCfg.gain[0] + lutCfg.lift[0];
+            g = ((g / 255 - 0.5) * lutCfg.contrast + 0.5) * 255 * lutCfg.gain[1] + lutCfg.lift[1];
+            b = ((b / 255 - 0.5) * lutCfg.contrast + 0.5) * 255 * lutCfg.gain[2] + lutCfg.lift[2];
+
+            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            r = luma + (r - luma) * lutCfg.sat;
+            g = luma + (g - luma) * lutCfg.sat;
+            b = luma + (b - luma) * lutCfg.sat;
+
+            if (isoNoise > 0) {
+              const n = (((x * 37 + y * 17 + zebraPhase * 13) & 31) - 16) * (isoNoise / 16);
+              r += n; g += n; b += n;
+            }
+
+            r = r < 0 ? 0 : r > 255 ? 255 : r;
+            g = g < 0 ? 0 : g > 255 ? 255 : g;
+            b = b < 0 ? 0 : b > 255 ? 255 : b;
+
+            const finalLuma = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lumaBuf) lumaBuf[y * w + x] = finalLuma;
+
+            if (state.falseColor && !state.cleanFeed) {
+              const ire = (finalLuma / 255) * 100;
+              if (ire < 5)       { r = 109; g = 40;  b = 217; }
+              else if (ire < 15) { r = 37;  g = 99;  b = 235; }
+              else if (ire < 40) { r = finalLuma; g = finalLuma; b = finalLuma; }
+              else if (ire < 50) { r = 16;  g = 185; b = 129; }
+              else if (ire < 56) { r = finalLuma; g = finalLuma; b = finalLuma; }
+              else if (ire < 66) { r = 244; g = 114; b = 182; }
+              else if (ire < 85) { r = finalLuma; g = finalLuma; b = finalLuma; }
+              else if (ire < 95) { r = 250; g = 204; b = 21;  }
+              else               { r = 220; g = 38;  b = 38;  }
+            } else if (state.zebra && !state.cleanFeed && finalLuma >= zebraLum) {
+              if (((x + y + zebraPhase) % 8) < 4) {
+                r = 255; g = 255; b = 255;
+              } else {
+                r = 20; g = 20; b = 20;
+              }
+            }
+
+            d[i] = r;
+            d[i + 1] = g;
+            d[i + 2] = b;
+          }
+        }
+
+        if (state.peaking && !state.cleanFeed && lumaBuf) {
+          const peakRgb = state.peakColor === 'red' ? [255, 50, 50]
+            : state.peakColor === 'green' ? [34, 255, 110]
+            : state.peakColor === 'yellow' ? [255, 230, 30]
+            : [34, 225, 255];
+
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const gx = Math.abs(lumaBuf[idx + 1] - lumaBuf[idx - 1]);
+              const gy = Math.abs(lumaBuf[idx + w] - lumaBuf[idx - w]);
+              if (gx + gy > 46) {
+                const pi = idx * 4;
+                d[pi] = peakRgb[0];
+                d[pi + 1] = peakRgb[1];
+                d[pi + 2] = peakRgb[2];
+              }
+            }
+          }
+        }
+      }
+
+      function drawFrameGuides(cw, ch) {
+        if (!state.guides || state.cleanFeed) return;
+
+        const currentAspect = cw / ch;
+        let maskH = 0;
+        let maskW = 0;
+        if (state.aspect > currentAspect) {
+          const targetH = cw / state.aspect;
+          maskH = Math.max(0, (ch - targetH) / 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          ctx.fillRect(0, 0, cw, maskH);
+          ctx.fillRect(0, ch - maskH, cw, maskH);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, maskH + 0.5); ctx.lineTo(cw, maskH + 0.5);
+          ctx.moveTo(0, ch - maskH - 0.5); ctx.lineTo(cw, ch - maskH - 0.5);
+          ctx.stroke();
+        } else if (state.aspect < currentAspect - 0.02) {
+          const targetW = ch * state.aspect;
+          maskW = Math.max(0, (cw - targetW) / 2);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+          ctx.fillRect(0, 0, maskW, ch);
+          ctx.fillRect(cw - maskW, 0, maskW, ch);
+        }
+
+        const rx = maskW;
+        const ry = maskH;
+        const rw = cw - maskW * 2;
+        const rh = ch - maskH * 2;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1;
+
+        if (state.grid === 'thirds') {
+          for (let i = 1; i <= 2; i++) {
+            const gx = rx + (rw * i) / 3;
+            const gy = ry + (rh * i) / 3;
+            ctx.beginPath();
+            ctx.moveTo(gx, ry); ctx.lineTo(gx, ry + rh);
+            ctx.moveTo(rx, gy); ctx.lineTo(rx + rw, gy);
+            ctx.stroke();
+          }
+        } else if (state.grid === 'golden') {
+          [0.382, 0.618].forEach(r => {
+            const gx = rx + rw * r;
+            const gy = ry + rh * r;
+            ctx.beginPath();
+            ctx.moveTo(gx, ry); ctx.lineTo(gx, ry + rh);
+            ctx.moveTo(rx, gy); ctx.lineTo(rx + rw, gy);
+            ctx.stroke();
+          });
+        } else if (state.grid === 'crosshair') {
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(rx + rw * 0.05, ry + rh * 0.05, rw * 0.9, rh * 0.9);
+          ctx.setLineDash([]);
+        }
+      }
+
+      // ===================== AUDIO VU METER UPDATE =====================
+      function updateAudioMeter(t) {
+        let levelL = 0;
+        let levelR = 0;
+        const gainMul = state.audioGain / 100;
+
+        if (state.source === 'camera' && analyser && audioData) {
+          analyser.getByteTimeDomainData(audioData);
+          let sum = 0;
+          for (let i = 0; i < audioData.length; i++) {
+            const v = (audioData[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / audioData.length) * 3.2 * gainMul;
+          levelL = Math.min(1, rms);
+          levelR = Math.min(1, rms * 0.95);
+        } else {
+          const base = (0.34 + Math.sin(t * 5.2) * 0.12 + Math.sin(t * 13.7) * 0.09 + Math.cos(t * 2.1) * 0.06) * gainMul;
+          levelL = Math.max(0.02, Math.min(0.98, base));
+          levelR = Math.max(0.02, Math.min(0.98, base * 0.93 + Math.sin(t * 9.3) * 0.04));
+        }
+
+        document.getElementById('vuBarL').style.width = `${Math.round(levelL * 100)}%`;
+        document.getElementById('vuBarR').style.width = `${Math.round(levelR * 100)}%`;
+        const db = levelL <= 0.01 ? -60 : Math.round(20 * Math.log10(levelL));
+        const dbEl = document.getElementById('audioDbVal');
+        dbEl.textContent = `${db} dB`;
+        dbEl.className = db > -6 ? 'text-red-400 font-bold' : db > -14 ? 'text-amber-400' : 'text-emerald-400';
+      }
+
+      // ===================== MAIN RENDER LOOP =====================
+      function resizeCanvas() {
+        const wrap = document.getElementById('viewfinderContainer');
+        const rect = wrap.getBoundingClientRect();
+        let targetW = Math.min(1280, Math.floor(rect.width));
+        let targetH = Math.round(targetW * 9 / 16);
+        if (targetH > rect.height) {
+          targetH = Math.floor(rect.height);
+          targetW = Math.round(targetH * 16 / 9);
+        }
+        targetW = Math.max(320, targetW);
+        targetH = Math.max(180, targetH);
+        if (cinemaCanvas.width !== targetW || cinemaCanvas.height !== targetH) {
+          cinemaCanvas.width = targetW;
+          cinemaCanvas.height = targetH;
+        }
+      }
+
+      function renderLoop(now) {
+        const dt = Math.max(0.001, (now - state.lastFrameTime) / 1000);
+        state.lastFrameTime = now;
+        state.simTime += dt;
+        state.measuredFps = Math.round(state.measuredFps * 0.9 + (1 / dt) * 0.1);
+
+        const pw = procCanvas.width;
+        const ph = procCanvas.height;
+        let srcEl = simCanvas;
+        let sw = simCanvas.width;
+        let sh = simCanvas.height;
+
+        if (state.source === 'camera' && liveVideo.readyState >= 2 && liveVideo.videoWidth > 0) {
+          srcEl = liveVideo;
+          sw = liveVideo.videoWidth;
+          sh = liveVideo.videoHeight;
+        } else {
+          renderSimulatorScene(state.simTime);
+        }
+
+        const cropW = sw / state.zoom;
+        const cropH = sh / state.zoom;
+        const sx = (sw - cropW) / 2;
+        const sy = (sh - cropH) / 2;
+
+        procCtx.clearRect(0, 0, pw, ph);
+        procCtx.save();
+        if (state.desqueeze > 1.0) {
+          const squeezeH = ph / state.desqueeze;
+          procCtx.fillStyle = '#000';
+          procCtx.fillRect(0, 0, pw, ph);
+          procCtx.drawImage(srcEl, sx, sy, cropW, cropH, 0, (ph - squeezeH) / 2, pw, squeezeH);
+        } else {
+          procCtx.drawImage(srcEl, sx, sy, cropW, cropH, 0, 0, pw, ph);
+        }
+        procCtx.restore();
+
+        const imgData = procCtx.getImageData(0, 0, pw, ph);
+        applyPixelPipelineAndAssists(imgData, state.simTime);
+        procCtx.putImageData(imgData, 0, 0);
+
+        drawScopes(imgData);
+
+        const cw = cinemaCanvas.width;
+        const ch = cinemaCanvas.height;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(procCanvas, 0, 0, pw, ph, 0, 0, cw, ch);
+
+        drawFrameGuides(cw, ch);
+
+        updateTimecode();
+        updateAudioMeter(state.simTime);
+
+        if (Math.floor(state.simTime * 4) !== Math.floor((state.simTime - dt) * 4)) {
+          document.getElementById('hudFpsActual').textContent = `${Math.min(state.fps, state.measuredFps)}/${state.fps}fps`;
+        }
+
+        rafId = requestAnimationFrame(renderLoop);
+      }
+
+      // ===================== SMPTE TIMECODE =====================
+      function formatTimecode(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        const frames = String(Math.floor(((ms % 1000) / 1000) * state.fps)).padStart(2, '0');
+        return `${hrs}:${mins}:${secs}:${frames}`;
+      }
+
+      function updateTimecode() {
+        const tcEl = document.getElementById('timecodeDisplay');
+        const mobEl = document.getElementById('recMobileTc');
+        if (state.isRecording) {
+          const elapsed = performance.now() - state.recStartTime;
+          const tc = formatTimecode(elapsed);
+          tcEl.textContent = tc;
+          tcEl.classList.add('text-red-500');
+          tcEl.classList.remove('text-gray-100');
+          if (mobEl) mobEl.textContent = tc.slice(0, 8);
+        } else {
+          tcEl.classList.remove('text-red-500');
+          tcEl.classList.add('text-gray-100');
+        }
+      }
+
+      // ===================== VIDEO RECORDING & STILL SNAP =====================
+      function toggleRecording() {
+        if (state.isRecording) {
+          stopRecording();
+        } else {
+          startRecording();
+        }
+      }
+
+      function startRecording() {
+        try {
+          const canvasStream = cinemaCanvas.captureStream(state.fps);
+          if (mediaStream) {
+            mediaStream.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+          }
+          const mimeCandidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1,mp4a', 'video/mp4'];
+          let mimeType = '';
+          for (const m of mimeCandidates) {
+            if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) {
+              mimeType = m;
+              break;
+            }
+          }
+          if (!window.MediaRecorder) throw new Error('MediaRecorder unsupported');
+          recordedChunks = [];
+          const recOpts = { videoBitsPerSecond: state.bitrate };
+          if (mimeType) recOpts.mimeType = mimeType;
+          mediaRecorder = new MediaRecorder(canvasStream, recOpts);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            const blobType = mimeType || (mediaRecorder && mediaRecorder.mimeType) || 'video/webm';
+            const blob = new Blob(recordedChunks, { type: blobType });
+            const ext = blobType.includes('mp4') ? 'mp4' : 'webm';
+            const url = URL.createObjectURL(blob);
+            const durMs = recDurationMs;
+            const clip = {
+              id: Date.now(),
+              type: 'video',
+              name: `${fileSafe(state.slate.roll)}_SC${fileSafe(state.slate.scene)}_TK${String(state.slate.take).padStart(2, '0')}.${ext}`,
+              url,
+              sizeMb: (blob.size / (1024 * 1024)).toFixed(2),
+              duration: formatTimecode(durMs),
+              meta: `${state.fps}fps • ${state.shutterAngle}° • ISO ${state.iso} • ${state.lut}`
+            };
+            state.clips.unshift(clip);
+            state.slate.take += 1;
+            document.getElementById('slateTake').value = state.slate.take;
+            updateHudDisplay();
+            showToast(`Rekaman tersimpan: ${clip.name} (${clip.sizeMb} MB)`, 'check-circle');
+          };
+          mediaRecorder.start(250);
+          state.isRecording = true;
+          state.recStartTime = performance.now();
+          playTone(880, 0.08, 0.12);
+          updateHudDisplay();
+        } catch (err) {
+          showToast('MediaRecorder tidak didukung di browser ini', 'alert-circle');
+        }
+      }
+
+      function stopRecording() {
+        recDurationMs = performance.now() - state.recStartTime;
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+        state.isRecording = false;
+        playTone(520, 0.1, 0.12);
+        updateHudDisplay();
+      }
+
+      function captureStillFrame() {
+        playTone(1400, 0.04, 0.1);
+        const flash = document.getElementById('slateFlashOverlay');
+        flash.classList.remove('animate-slate-flash');
+        void flash.offsetWidth;
+        flash.classList.add('animate-slate-flash');
+
+        const dataUrl = cinemaCanvas.toDataURL('image/png');
+        const clip = {
+          id: Date.now(),
+          type: 'image',
+          name: `${fileSafe(state.slate.roll)}_STILL_${String(state.clips.length + 1).padStart(2, '0')}.png`,
+          url: dataUrl,
+          sizeMb: ((dataUrl.length * 0.75) / (1024 * 1024)).toFixed(2),
+          duration: 'STILL FRAME',
+          meta: `ISO ${state.iso} • ${state.wbKelvin}K • ${state.lut}`
+        };
+        state.clips.unshift(clip);
+        updateHudDisplay();
+        showToast(`Frame Grab tersimpan di Media Pool (${clip.name})`, 'camera');
+      }
+
+      // ===================== FOCUS RACK A-B ANIMATION =====================
+      function animateFocusTo(target) {
+        if (focusAnimId) cancelAnimationFrame(focusAnimId);
+        const start = state.focus;
+        const duration = state.rackSpeed * 1000;
+        const startTime = performance.now();
+
+        function step(now) {
+          const p = Math.min(1, (now - startTime) / duration);
+          const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          state.focus = Math.round(start + (target - start) * eased);
+          document.getElementById('sliderFocus').value = state.focus;
+          updateHudDisplay();
+          if (p < 1) {
+            focusAnimId = requestAnimationFrame(step);
+          } else {
+            focusAnimId = null;
+          }
+        }
+        focusAnimId = requestAnimationFrame(step);
+      }
+
+      // ===================== TOP HUD PARAMETER DRAWERS =====================
+      function openParamDrawer(param) {
+        const drawer = document.getElementById('paramDrawer');
+        if (state.activeDrawer === param) {
+          closeParamDrawer();
+          return;
+        }
+        state.activeDrawer = param;
+        drawer.classList.remove('hidden');
+
+        document.querySelectorAll('.param-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.param === param);
+        });
+
+        const title = document.getElementById('drawerTitle');
+        const sub = document.getElementById('drawerSubtitle');
+        const body = document.getElementById('drawerBody');
+        body.innerHTML = '';
+
+        if (param === 'fps') {
+          title.textContent = 'PROJECT FRAME RATE';
+          sub.textContent = 'Cinema & High-Speed';
+          const opts = [23.976, 24, 25, 30, 50, 60];
+          body.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">${opts.map(v => `
+            <button type="button" data-set-fps="${v}" class="py-2 rounded-lg font-mono-tech text-xs font-semibold border ${state.fps === v ? 'bg-amber-500 text-black border-amber-400' : 'bg-[#161920] text-gray-200 border-white/10 hover:border-white/30'}">${v}</button>
+          `).join('')}</div>`;
+          body.querySelectorAll('[data-set-fps]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.fps = parseFloat(btn.dataset.setFps);
+              state.shutterSpeed = Math.round((state.fps * 360) / state.shutterAngle);
+              saveSettings();
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('fps');
+              showToast(`Frame rate diatur ke ${state.fps} fps`, 'film');
+            });
+          });
+        } else if (param === 'shutter') {
+          title.textContent = 'SHUTTER ANGLE / SPEED';
+          sub.textContent = '180° Rule = Natural Motion Blur';
+          const angles = [45, 90, 144, 172.8, 180, 270, 360];
+          body.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] text-gray-300">Tampilan Shutter</span>
+              <button type="button" id="btnToggleShutterMode" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-mono-tech text-amber-300">Mode: ${state.shutterMode === 'angle' ? 'DEGREE (°)' : 'FRACTION (1/s)'}</button>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">${angles.map(a => `
+              <button type="button" data-set-angle="${a}" class="py-1.5 rounded-lg font-mono-tech text-[11px] font-semibold border ${state.shutterAngle === a ? 'bg-amber-500 text-black border-amber-400' : 'bg-[#161920] text-gray-200 border-white/10 hover:border-white/30'}">${a}°</button>
+            `).join('')}</div>
+          `;
+          document.getElementById('btnToggleShutterMode').addEventListener('click', () => {
+            state.shutterMode = state.shutterMode === 'angle' ? 'speed' : 'angle';
+            updateHudDisplay();
+            state.activeDrawer = null;
+            openParamDrawer('shutter');
+          });
+          body.querySelectorAll('[data-set-angle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.shutterAngle = parseFloat(btn.dataset.setAngle);
+              state.shutterSpeed = Math.round((state.fps * 360) / state.shutterAngle);
+              saveSettings();
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('shutter');
+            });
+          });
+        } else if (param === 'iris') {
+          title.textContent = 'IRIS (T-STOP) & INTERNAL ND';
+          sub.textContent = 'Depth of Field & Exposure Control';
+          const tstops = ['T1.4', 'T2.0', 'T2.8', 'T4.0', 'T5.6', 'T8.0'];
+          const nds = [0, 2, 4, 6];
+          body.innerHTML = `
+            <div class="text-[10px] font-mono-tech text-gray-400 uppercase">LENS T-STOP</div>
+            <div class="grid grid-cols-6 gap-1.5">${tstops.map(t => `
+              <button type="button" data-set-iris="${t}" class="py-1.5 rounded-lg font-mono-tech text-xs font-semibold border ${state.iris === t ? 'bg-amber-500 text-black border-amber-400' : 'bg-[#161920] text-gray-200 border-white/10'}">${t}</button>
+            `).join('')}</div>
+            <div class="text-[10px] font-mono-tech text-gray-400 uppercase pt-1">INTERNAL ND FILTER</div>
+            <div class="grid grid-cols-4 gap-1.5">${nds.map(n => `
+              <button type="button" data-set-nd="${n}" class="py-1.5 rounded-lg font-mono-tech text-xs font-semibold border ${state.ndStop === n ? 'bg-cyan-400 text-black border-cyan-300' : 'bg-[#161920] text-gray-200 border-white/10'}">${n === 0 ? 'CLEAR' : `ND ${n} STOP`}</button>
+            `).join('')}</div>
+          `;
+          body.querySelectorAll('[data-set-iris]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.iris = btn.dataset.setIris;
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('iris');
+            });
+          });
+          body.querySelectorAll('[data-set-nd]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.ndStop = parseInt(btn.dataset.setNd, 10);
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('iris');
+            });
+          });
+        } else if (param === 'iso') {
+          title.textContent = 'ISO SENSITIVITY';
+          sub.textContent = 'Dual Native Base: 400 / 3200';
+          const isos = [100, 200, 400, 800, 1600, 3200, 6400];
+          body.innerHTML = `<div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">${isos.map(v => `
+            <button type="button" data-set-iso="${v}" class="py-2 rounded-lg font-mono-tech text-xs font-semibold border ${state.iso === v ? 'bg-amber-500 text-black border-amber-400' : 'bg-[#161920] text-gray-200 border-white/10 hover:border-white/30'}">${v}</button>
+          `).join('')}</div>`;
+          body.querySelectorAll('[data-set-iso]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.iso = parseInt(btn.dataset.setIso, 10);
+              applyHardwareTrackConstraints();
+              saveSettings();
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('iso');
+            });
+          });
+        } else if (param === 'wb') {
+          title.textContent = 'WHITE BALANCE & TINT';
+          sub.textContent = 'Manual Kelvin Calibration';
+          const presets = [
+            { label: 'Tungsten', k: 3200 },
+            { label: 'Fluorescent', k: 4200 },
+            { label: 'Daylight', k: 5600 },
+            { label: 'Cloudy', k: 6500 },
+            { label: 'Shade', k: 7500 }
+          ];
+          body.innerHTML = `
+            <div class="grid grid-cols-5 gap-1">${presets.map(p => `
+              <button type="button" data-set-wb="${p.k}" class="py-1.5 rounded text-[10px] font-mono-tech border ${Math.abs(state.wbKelvin - p.k) < 150 ? 'bg-amber-500 text-black border-amber-400 font-bold' : 'bg-[#161920] text-gray-300 border-white/10'}">${p.label}</button>
+            `).join('')}</div>
+            <div class="space-y-2 pt-1">
+              <div>
+                <div class="flex justify-between text-[11px] font-mono-tech mb-1">
+                  <span class="text-amber-300">2800K</span>
+                  <span id="wbDrawerK" class="text-white font-bold">${state.wbKelvin}K</span>
+                  <span class="text-cyan-300">7800K</span>
+                </div>
+                <input id="wbKelvinSlider" type="range" min="2800" max="7800" step="100" value="${state.wbKelvin}" class="cine-slider w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] font-mono-tech mb-1">
+                  <span class="text-emerald-400">Green -50</span>
+                  <span id="wbDrawerTint" class="text-white font-bold">Tint ${state.wbTint > 0 ? '+' : ''}${state.wbTint}</span>
+                  <span class="text-pink-400">Magenta +50</span>
+                </div>
+                <input id="wbTintSlider" type="range" min="-50" max="50" step="1" value="${state.wbTint}" class="cine-slider cyan w-full" />
+              </div>
+            </div>
+          `;
+          body.querySelectorAll('[data-set-wb]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.wbKelvin = parseInt(btn.dataset.setWb, 10);
+              applyHardwareTrackConstraints();
+              saveSettings();
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('wb');
+            });
+          });
+          document.getElementById('wbKelvinSlider').addEventListener('input', (e) => {
+            state.wbKelvin = parseInt(e.target.value, 10);
+            document.getElementById('wbDrawerK').textContent = `${state.wbKelvin}K`;
+            applyHardwareTrackConstraints();
+            updateHudDisplay();
+          });
+          document.getElementById('wbTintSlider').addEventListener('input', (e) => {
+            state.wbTint = parseInt(e.target.value, 10);
+            document.getElementById('wbDrawerTint').textContent = `Tint ${state.wbTint > 0 ? '+' : ''}${state.wbTint}`;
+            updateHudDisplay();
+          });
+        } else if (param === 'lut') {
+          title.textContent = 'COLOR PROFILE & 3D LUT';
+          sub.textContent = 'MotionCam Log / Blackmagic Film';
+          body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">${Object.keys(LUT_PROFILES).map(name => `
+            <button type="button" data-set-lut="${name}" class="p-2 rounded-lg text-left border transition-all ${state.lut === name ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-[#161920] border-white/10 text-gray-300 hover:border-white/30'}">
+              <div class="font-mono-tech text-xs font-bold">${name}</div>
+              <div class="text-[10px] text-gray-400 truncate">${LUT_PROFILES[name].desc}</div>
+            </button>
+          `).join('')}</div>`;
+          body.querySelectorAll('[data-set-lut]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.lut = btn.dataset.setLut;
+              state.lutEnabled = true;
+              saveSettings();
+              updateHudDisplay();
+              state.activeDrawer = null;
+              openParamDrawer('lut');
+              showToast(`Color Profile: ${state.lut}`, 'contrast');
+            });
+          });
+        }
+      }
+
+      function closeParamDrawer() {
+        state.activeDrawer = null;
+        document.getElementById('paramDrawer').classList.add('hidden');
+        document.querySelectorAll('.param-btn').forEach(b => b.classList.remove('active'));
+      }
+
+      // ===================== MEDIA POOL RENDER =====================
+      function renderMediaPool() {
+        const container = document.getElementById('mediaPoolContent');
+        if (state.clips.length === 0) {
+          container.innerHTML = `
+            <div class="py-12 text-center text-gray-400">
+              <i data-lucide="clapperboard" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+              <p class="text-sm font-medium text-gray-300">Belum ada klip terekam</p>
+              <p class="text-xs text-gray-500 mt-1">Tekan tombol merah REC untuk mulai merekam video atau tombol kamera untuk Frame Grab.</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = state.clips.map(clip => `
+          <div class="bg-[#12151b] border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <div class="w-full sm:w-44 h-24 bg-black rounded-lg overflow-hidden shrink-0 border border-white/10 flex items-center justify-center">
+              ${clip.type === 'video'
+                ? `<video src="${clip.url}" controls playsinline class="w-full h-full object-contain"></video>`
+                : `<img src="${clip.url}" alt="${escapeHtml(clip.name)}" class="w-full h-full object-contain" />`
+              }
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-mono-tech text-xs font-bold text-white truncate">${escapeHtml(clip.name)}</div>
+              <div class="text-[11px] font-mono-tech text-amber-400 mt-0.5">${clip.duration} • ${clip.sizeMb} MB</div>
+              <div class="text-[10px] font-mono-tech text-gray-400 mt-1">${escapeHtml(clip.meta)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+              <a href="${clip.url}" download="${escapeHtml(clip.name)}" class="px-3 py-1.5 rounded-lg bg-amber-500 text-black font-semibold text-xs hover:bg-amber-400 flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Unduh</span>
+              </a>
+              <button type="button" data-delete-clip="${clip.id}" class="p-1.5 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/30 border border-red-500/30" title="Hapus klip">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        if (window.lucide) lucide.createIcons();
+
+        container.querySelectorAll('[data-delete-clip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = parseInt(btn.dataset.deleteClip, 10);
+            const target = state.clips.find(c => c.id === id);
+            if (target && target.type === 'video') URL.revokeObjectURL(target.url);
+            state.clips = state.clips.filter(c => c.id !== id);
+            updateHudDisplay();
+            renderMediaPool();
+          });
+        });
+      }
+
+      // ===================== SYNC HUD UI WITH STATE =====================
+      function updateHudDisplay() {
+        const srcBtn = document.getElementById('btnSourceToggle');
+        const srcLbl = document.getElementById('sourceLabel');
+        const switchCamBtn = document.getElementById('btnSwitchCam');
+        if (state.source === 'camera') {
+          srcLbl.textContent = 'LIVE CAM';
+          srcBtn.classList.add('active-cyan');
+          switchCamBtn.classList.remove('hidden');
+          switchCamBtn.classList.add('flex');
+        } else {
+          srcLbl.textContent = 'SIMULATOR';
+          srcBtn.classList.remove('active-cyan');
+          switchCamBtn.classList.add('hidden');
+          switchCamBtn.classList.remove('flex');
+        }
+
+        document.getElementById('valFps').textContent = state.fps;
+        document.getElementById('valShutter').textContent = state.shutterMode === 'angle'
+          ? `${state.shutterAngle}°`
+          : `1/${state.shutterSpeed}`;
+        document.getElementById('valIris').textContent = state.ndStop > 0 ? `${state.iris} ND${state.ndStop}` : state.iris;
+        document.getElementById('valIso').textContent = state.iso;
+        document.getElementById('valWb').textContent = `${state.wbKelvin}K`;
+        document.getElementById('valLut').textContent = state.lutEnabled ? state.lut : 'LOG RAW';
+        document.getElementById('resBadge').textContent = state.resolution === 2160 ? '4K DCI' : state.resolution === 1080 ? '1080P' : '720P';
+        document.getElementById('codecBadge').textContent = state.lutEnabled ? '10-BIT LUT' : 'LOG FLAT';
+
+        document.getElementById('btnZebra').classList.toggle('active', state.zebra);
+        document.getElementById('btnFalseColor').classList.toggle('active', state.falseColor);
+        document.getElementById('btnPeaking').classList.toggle('active-cyan', state.peaking);
+        document.getElementById('btnGuides').classList.toggle('active-cyan', state.guides);
+        document.getElementById('btnScopes').classList.toggle('active', state.scopes);
+        document.getElementById('btnArcWheels').classList.toggle('active-cyan', state.arcWheels);
+        document.getElementById('btnLutBypass').classList.toggle('active-cyan', state.lutEnabled);
+        document.getElementById('btnCleanFeed').classList.toggle('active', state.cleanFeed);
+        document.getElementById('btnLockAeAf').classList.toggle('active', state.focusLocked);
+
+        document.getElementById('falseColorLegend').classList.toggle('hidden', !state.falseColor || state.cleanFeed);
+        document.getElementById('scopesPanel').classList.toggle('hidden', !state.scopes || state.cleanFeed);
+        document.getElementById('arcWheelsLayer').classList.toggle('hidden', !state.arcWheels || state.cleanFeed);
+        document.getElementById('viewfinderHud').style.opacity = state.cleanFeed ? '0' : '1';
+
+        document.getElementById('hudSlateTag').textContent = `SC ${state.slate.scene} • TK ${String(state.slate.take).padStart(2, '0')}`;
+        document.getElementById('hudAspectBadge').textContent = state.aspect === 1.777 ? '16:9' : state.aspect === 1.333 ? '4:3' : `${state.aspect}:1`;
+        document.getElementById('hudDesqueezeBadge').textContent = `${state.desqueeze.toFixed(2).replace(/\.00$/, '.0')}x`;
+        document.getElementById('hudEvMeter').textContent = `${state.exposureComp > 0 ? '+' : ''}${state.exposureComp.toFixed(1)}`;
+        document.getElementById('sliderExpVal').textContent = `${state.exposureComp > 0 ? '+' : ''}${state.exposureComp.toFixed(1)}`;
+
+        const focusMeters = (0.3 + Math.pow(state.focus / 100, 2) * 9.7).toFixed(1);
+        document.getElementById('hudFocusMeter').textContent = state.focus >= 98 ? '∞' : `${focusMeters}m`;
+        document.getElementById('sliderFocusVal').textContent = `${state.focus}%`;
+
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+          const z = parseFloat(btn.dataset.zoom);
+          const isAct = Math.abs(z - state.zoom) < 0.05;
+          btn.className = `zoom-btn px-2 py-0.5 rounded-full text-[10px] font-mono-tech transition-colors ${isAct ? 'font-bold bg-amber-500 text-black' : 'text-gray-300 hover:text-white'}`;
+        });
+
+        document.querySelectorAll('.scope-tab').forEach(tab => {
+          const active = tab.dataset.scope === state.scopeMode;
+          tab.className = `scope-tab px-1.5 py-0.5 rounded text-[9px] font-mono-tech ${active ? 'font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-gray-400 hover:text-white'}`;
+        });
+        document.getElementById('scopeTitle').textContent = state.scopeMode === 'waveform' ? 'LUMA IRE' : state.scopeMode === 'histogram' ? 'RGB HIST' : 'VECTORSCOPE';
+
+        const recBtn = document.getElementById('btnRecord');
+        const recInner = document.getElementById('recInnerShape');
+        const recLbl = document.getElementById('recBtnLabel');
+        const recPill = document.getElementById('recIndicatorPill');
+        const led = document.getElementById('statusLed');
+
+        if (state.isRecording) {
+          recBtn.classList.add('rec-active-ring', 'border-red-500');
+          recInner.classList.remove('w-10', 'h-10', 'sm:w-12', 'sm:h-12', 'rounded-full');
+          recInner.classList.add('w-6', 'h-6', 'rounded-md');
+          recLbl.textContent = 'RECORDING';
+          recLbl.classList.add('text-red-500');
+          recLbl.classList.remove('text-gray-400');
+          recPill.classList.remove('hidden');
+          led.classList.remove('bg-amber-500');
+          led.classList.add('bg-red-500', 'animate-pulse');
+        } else {
+          recBtn.classList.remove('rec-active-ring', 'border-red-500');
+          recInner.classList.add('w-10', 'h-10', 'sm:w-12', 'sm:h-12', 'rounded-full');
+          recInner.classList.remove('w-6', 'h-6', 'rounded-md');
+          recLbl.textContent = 'STANDBY';
+          recLbl.classList.remove('text-red-500');
+          recLbl.classList.add('text-gray-400');
+          recPill.classList.add('hidden');
+          led.classList.add('bg-amber-500');
+          led.classList.remove('bg-red-500', 'animate-pulse');
+        }
+
+        document.getElementById('clipCountBadge').textContent = state.clips.length;
+      }
+
+      // ===================== EVENT BINDINGS =====================
+      function bindEvents() {
+        window.addEventListener('resize', resizeCanvas);
+
+        document.getElementById('btnSourceToggle').addEventListener('click', () => {
+          if (state.source === 'simulator') {
+            startLiveCamera();
+          } else {
+            stopLiveCamera();
+            state.source = 'simulator';
+            updateHudDisplay();
+            showToast('Kembali ke Cinema Simulator Mode', 'monitor');
+          }
+        });
+
+        document.getElementById('btnSwitchCam').addEventListener('click', () => {
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          if (state.source === 'camera') startLiveCamera();
+        });
+
+        document.querySelectorAll('.param-btn').forEach(btn => {
+          btn.addEventListener('click', () => openParamDrawer(btn.dataset.param));
+        });
+        document.getElementById('btnCloseDrawer').addEventListener('click', closeParamDrawer);
+
+        document.getElementById('btnZebra').addEventListener('click', () => {
+          state.zebra = !state.zebra;
+          if (state.zebra) state.falseColor = false;
+          updateHudDisplay();
+          showToast(`Zebra Stripes (${state.zebraThreshold}% IRE): ${state.zebra ? 'ON' : 'OFF'}`, 'align-justify');
+        });
+        document.getElementById('btnFalseColor').addEventListener('click', () => {
+          state.falseColor = !state.falseColor;
+          if (state.falseColor) state.zebra = false;
+          updateHudDisplay();
+          showToast(`False Color IRE Map: ${state.falseColor ? 'ON' : 'OFF'}`, 'palette');
+        });
+        document.getElementById('btnPeaking').addEventListener('click', () => {
+          state.peaking = !state.peaking;
+          updateHudDisplay();
+          showToast(`Focus Peaking (${state.peakColor.toUpperCase()}): ${state.peaking ? 'ON' : 'OFF'}`, 'scan-eye');
+        });
+        document.getElementById('btnGuides').addEventListener('click', () => {
+          state.guides = !state.guides;
+          updateHudDisplay();
+        });
+        document.getElementById('btnScopes').addEventListener('click', () => {
+          state.scopes = !state.scopes;
+          updateHudDisplay();
+        });
+        document.getElementById('btnArcWheels').addEventListener('click', () => {
+          state.arcWheels = !state.arcWheels;
+          updateHudDisplay();
+        });
+        document.getElementById('btnLutBypass').addEventListener('click', () => {
+          state.lutEnabled = !state.lutEnabled;
+          updateHudDisplay();
+          showToast(state.lutEnabled ? `LUT Monitor: ${state.lut}` : 'LUT Bypassed (Log Raw Preview)', 'contrast');
+        });
+        document.getElementById('btnCleanFeed').addEventListener('click', () => {
+          state.cleanFeed = !state.cleanFeed;
+          if (state.cleanFeed) closeParamDrawer();
+          updateHudDisplay();
+        });
+
+        document.querySelectorAll('.scope-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            state.scopeMode = tab.dataset.scope;
+            updateHudDisplay();
+          });
+        });
+
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.zoom = parseFloat(btn.dataset.zoom);
+            applyHardwareTrackConstraints();
+            updateHudDisplay();
+          });
+        });
+
+        document.getElementById('sliderExp').addEventListener('input', (e) => {
+          if (state.focusLocked) { e.target.value = state.exposureComp; return; }
+          state.exposureComp = parseFloat(e.target.value);
+          applyHardwareTrackConstraints();
+          updateHudDisplay();
+        });
+
+        document.getElementById('sliderFocus').addEventListener('input', (e) => {
+          if (state.focusLocked) { e.target.value = state.focus; return; }
+          state.focus = parseInt(e.target.value, 10);
+          updateHudDisplay();
+        });
+
+        document.getElementById('btnFocusA').addEventListener('click', () => {
+          if (state.focusLocked) { showToast('AE/AF Terkunci', 'lock'); return; }
+          animateFocusTo(state.focusA);
+          showToast(`Rack Focus → Point A (${state.focusA}%)`, 'crosshair');
+        });
+        document.getElementById('btnFocusA').addEventListener('dblclick', () => {
+          state.focusA = state.focus;
+          showToast(`Focus Point A disimpan di ${state.focusA}%`, 'bookmark');
+        });
+        document.getElementById('btnFocusB').addEventListener('click', () => {
+          if (state.focusLocked) { showToast('AE/AF Terkunci', 'lock'); return; }
+          animateFocusTo(state.focusB);
+          showToast(`Rack Focus → Point B (${state.focusB}%)`, 'crosshair');
+        });
+        document.getElementById('btnFocusB').addEventListener('dblclick', () => {
+          state.focusB = state.focus;
+          showToast(`Focus Point B disimpan di ${state.focusB}%`, 'bookmark');
+        });
+
+        cinemaCanvas.addEventListener('click', (e) => {
+          closeParamDrawer();
+          if (state.focusLocked) {
+            showToast('AE/AF Terkunci — matikan LOCK untuk mengubah fokus', 'lock');
+            return;
+          }
+          const rect = document.getElementById('viewfinderContainer').getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const ret = document.getElementById('focusReticle');
+          ret.style.left = `${x}px`;
+          ret.style.top = `${y}px`;
+          ret.classList.remove('hidden');
+          const targetFocus = Math.max(10, Math.min(90, Math.round(50 + ((x / rect.width) - 0.5) * 40)));
+          animateFocusTo(targetFocus);
+          setTimeout(() => ret.classList.add('hidden'), 1800);
+        });
+
+        document.getElementById('btnRecord').addEventListener('click', toggleRecording);
+        document.getElementById('btnStillSnap').addEventListener('click', captureStillFrame);
+        document.getElementById('btnLockAeAf').addEventListener('click', () => {
+          state.focusLocked = !state.focusLocked;
+          updateHudDisplay();
+          showToast(state.focusLocked ? 'AE / AF Terkunci (LOCK ON)' : 'AE / AF Terbuka (UNLOCKED)', 'lock');
+        });
+
+        document.getElementById('btnMediaPool').addEventListener('click', () => {
+          renderMediaPool();
+          document.getElementById('modalMedia').classList.remove('hidden');
+        });
+
+        document.getElementById('btnSettings').addEventListener('click', () => {
+          document.getElementById('modalSettings').classList.remove('hidden');
+        });
+        document.getElementById('btnSlate').addEventListener('click', () => {
+          document.getElementById('modalSlate').classList.remove('hidden');
+        });
+        const closeModal = (id) => {
+          const m = document.getElementById(id);
+          m.classList.add('hidden');
+          m.querySelectorAll('video').forEach(v => v.pause());
+        };
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+        ['modalSettings', 'modalSlate', 'modalMedia'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        document.getElementById('setResolution').addEventListener('change', (e) => {
+          state.resolution = parseInt(e.target.value, 10);
+          updateHudDisplay();
+          if (state.source === 'camera') startLiveCamera();
+        });
+        document.getElementById('setBitrate').addEventListener('change', (e) => {
+          state.bitrate = parseInt(e.target.value, 10);
+        });
+        document.getElementById('setAspect').addEventListener('change', (e) => {
+          state.aspect = parseFloat(e.target.value);
+          saveSettings();
+          updateHudDisplay();
+        });
+        document.getElementById('setDesqueeze').addEventListener('change', (e) => {
+          state.desqueeze = parseFloat(e.target.value);
+          saveSettings();
+          updateHudDisplay();
+        });
+        document.getElementById('setGrid').addEventListener('change', (e) => {
+          state.grid = e.target.value;
+          saveSettings();
+        });
+        document.getElementById('setPeakColor').addEventListener('change', (e) => {
+          state.peakColor = e.target.value;
+          saveSettings();
+        });
+        document.getElementById('setZebraThresh').addEventListener('input', (e) => {
+          state.zebraThreshold = parseInt(e.target.value, 10);
+          document.getElementById('lblZebraThresh').textContent = `${state.zebraThreshold}% IRE`;
+          saveSettings();
+        });
+        document.getElementById('setAudioGain').addEventListener('input', (e) => {
+          state.audioGain = parseInt(e.target.value, 10);
+          document.getElementById('lblAudioGain').textContent = `${state.audioGain}%`;
+          saveSettings();
+        });
+        document.getElementById('setRackSpeed').addEventListener('input', (e) => {
+          state.rackSpeed = parseFloat(e.target.value);
+          document.getElementById('lblRackSpeed').textContent = `${state.rackSpeed.toFixed(1)}s`;
+          saveSettings();
+        });
+
+        document.getElementById('btnResetCamera').addEventListener('click', () => {
+          state.fps = 24;
+          state.shutterAngle = 180;
+          state.shutterSpeed = 48;
+          state.iris = 'T2.0';
+          state.ndStop = 0;
+          state.iso = 800;
+          state.wbKelvin = 5600;
+          state.wbTint = 0;
+          state.lut = 'Rec.709';
+          state.lutEnabled = true;
+          state.exposureComp = 0;
+          state.focus = 50;
+          state.zoom = 1.0;
+          state.aspect = 2.39;
+          state.desqueeze = 1.0;
+          state.shutterMode = 'angle';
+          syncSettingsUI();
+          saveSettings();
+          updateHudDisplay();
+          showToast('Semua parameter kamera dikembalikan ke default', 'rotate-ccw');
+        });
+
+        document.getElementById('btnClapSync').addEventListener('click', () => {
+          playTone(1000, 0.14, 0.22);
+          const flash = document.getElementById('slateFlashOverlay');
+          flash.classList.remove('animate-slate-flash');
+          void flash.offsetWidth;
+          flash.classList.add('animate-slate-flash');
+          showToast('1kHz Sync Tone + Visual Clap Slate!', 'clapperboard');
+        });
+        document.getElementById('btnSaveSlate').addEventListener('click', () => {
+          state.slate.roll = document.getElementById('slateRoll').value.trim() || 'A001';
+          state.slate.scene = document.getElementById('slateScene').value.trim() || '01';
+          state.slate.take = Math.max(1, parseInt(document.getElementById('slateTake').value, 10) || 1);
+          state.slate.prod = document.getElementById('slateProd').value.trim() || 'CINECAM PROJECT';
+          state.slate.lens = document.getElementById('slateLens').value.trim() || '35mm T1.5';
+          document.getElementById('modalSlate').classList.add('hidden');
+          updateHudDisplay();
+          showToast(`Slate diperbarui: ${state.slate.roll} SC ${state.slate.scene} TK ${state.slate.take}`, 'check');
+        });
+
+        window.addEventListener('pagehide', () => {
+          if (state.isRecording) stopRecording();
+          stopLiveCamera();
+        });
+
+        window.addEventListener('deviceorientation', (e) => {
+          if (typeof e.gamma === 'number') {
+            const clamped = Math.max(-25, Math.min(25, e.gamma));
+            state.tiltDeg = clamped;
+            document.getElementById('horizonGuide').style.transform = `rotate(${clamped.toFixed(1)}deg)`;
+          }
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+          if (e.key === 'Escape') {
+            ['modalSettings', 'modalSlate', 'modalMedia'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            closeParamDrawer();
+            return;
+          }
+          if (!e.key) return;
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (e.target.tagName === 'BUTTON') e.target.blur();
+            if (e.repeat) return;
+            toggleRecording();
+          }
+          else if (e.key.toLowerCase() === 'z') { document.getElementById('btnZebra').click(); }
+          else if (e.key.toLowerCase() === 'f') { document.getElementById('btnFalseColor').click(); }
+          else if (e.key.toLowerCase() === 'p') { document.getElementById('btnPeaking').click(); }
+          else if (e.key.toLowerCase() === 'h') { document.getElementById('btnCleanFeed').click(); }
+        });
+      }
+
+      // ===================== INIT =====================
+      function init() {
+        loadSavedSettings();
+        syncSettingsUI();
+        if (window.lucide) lucide.createIcons();
+        resizeCanvas();
+        bindEvents();
+        updateHudDisplay();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(renderLoop);
+      }
+
+      window.addEventListener('load', init);
+
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
